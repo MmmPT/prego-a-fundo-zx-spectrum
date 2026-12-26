@@ -1,0 +1,14 @@
+ext/
+__pycache__/
+src/*.bin
+src/*.inc
+src/*.zx0
+src/*.scr
+src/*.sym
+src/*.sna
+src/*.ppm
+src/*.png
+src/*.raw
+src/*.log
+src/marks.json
+src/tr/
