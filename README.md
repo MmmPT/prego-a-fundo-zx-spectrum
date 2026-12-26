@@ -17,10 +17,10 @@ Jogo de corridas para **ZX Spectrum 128K**, com estrada em 3D, lombas, quatro ce
 
 | Ficheiro | Para quê |
 |---|---|
-| [`jogo/prego-a-fundo-animado.tap`](jogo/prego-a-fundo-animado.tap) | Cassete com loading animado. Carrega em cerca de 8 minutos, em tempo real. |
-| [`jogo/prego-a-fundo.tap`](jogo/prego-a-fundo.tap) | Cassete normal. Funciona com o carregamento rápido dos emuladores. |
-| [`jogo/prego-a-fundo.sna`](jogo/prego-a-fundo.sna) | Snapshot: abre logo no jogo. |
-| [`web/index.html`](web/index.html) | Joga-se no browser, no telemóvel ou no computador. |
+| [`jogo/prego-a-fundo-animado.tap`](https://github.com/MmmPT/prego-a-fundo-zx-spectrum/releases/download/v1.0/prego-a-fundo-animado.tap) | Cassete com loading animado. Carrega em cerca de 8 minutos, em tempo real. |
+| [`jogo/prego-a-fundo.tap`](https://github.com/MmmPT/prego-a-fundo-zx-spectrum/releases/download/v1.0/prego-a-fundo.tap) | Cassete normal. Funciona com o carregamento rápido dos emuladores. |
+| [`jogo/prego-a-fundo.sna`](https://github.com/MmmPT/prego-a-fundo-zx-spectrum/releases/download/v1.0/prego-a-fundo.sna) | Snapshot: abre logo no jogo. |
+| [`web/index.html`](https://mmmpt.github.io/prego-a-fundo-zx-spectrum/web/) | Joga-se no browser, no telemóvel ou no computador. |
 
 É preciso um Spectrum de **128K**, ou um emulador nesse modo.
 
