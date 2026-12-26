@@ -106,6 +106,8 @@ Testado em emulação. **Ainda não foi experimentado num Spectrum verdadeiro.**
 
 Músicas do jogo e do vídeo: **Mário Viegas**.
 
+Código feito com a ajuda do Claude (IA). Estrada 3D baseada na técnica BX3D.
+
 Usa o ZX0, de Einar Saukas, e o Z80.js, de Molly Howell. As licenças estão em [LICENCAS-TERCEIROS.md](LICENCAS-TERCEIROS.md). É compilado com o sjasmplus.
 
 2026 MmmPT
@@ -116,4 +118,4 @@ Usa o ZX0, de Einar Saukas, e o Z80.js, de Molly Howell. As licenças estão em 
 
 Default controls: O/P steer, Q accelerates, A brakes; 0 starts the game and M toggles music. Yellow cars signal before changing lanes; white and blue cars stay in their lanes. The arrows beside the timer warn of sharp turns.
 
-Download the normal TAP, animated-loading TAP or SNA snapshot from the releases, or play in your browser. The animated tape takes about 8 minutes in real time; disable fast or flash loading to see the animation. Requires 128K mode. Tested in emulation; not yet tested on real hardware. Game and trailer music by **Mário Viegas**. See the Portuguese instructions above for building the game and third-party credits.
+Download the normal TAP, animated-loading TAP or SNA snapshot from the releases, or play in your browser. The animated tape takes about 8 minutes in real time; disable fast or flash loading to see the animation. Requires 128K mode. Tested in emulation; not yet tested on real hardware. Game and trailer music by **Mário Viegas**. Code written with the help of Claude (AI). 3D road based on the BX3D technique. See the Portuguese instructions above for building the game and third-party credits.
