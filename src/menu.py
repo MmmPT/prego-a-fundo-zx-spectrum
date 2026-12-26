@@ -55,4 +55,3 @@ if os.path.exists('title.scr'):
         if y<64: t[i:i+32]=L[i:i+32]
         elif y>=176: t[i:i+32]=bytes(32)
     t[6144:6144+256]=L[6144:6144+256]; open('loading.scr','wb').write(bytes(t)); png(t,'loading.png')
-open('bank7m.bin','wb').write(open('bank7.bin','rb').read()+open('menu.zx0','rb').read()+(open('musicas.bin','rb').read() if os.path.exists('musicas.bin') else b'')+open('fim.zx0','rb').read())

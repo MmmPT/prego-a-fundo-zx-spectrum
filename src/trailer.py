@@ -10,12 +10,12 @@ def big(im,t,row,col,n=None,sc=2):          # texto do jogo; n = letras ja' visi
 S=[]   # (origem, inicio, duracao, legenda, cor)
 # cortes aos compassos do Racing Rock: 64 quadros cada, 32 compassos
 S+=[('L',0,130,None,0),('L',131,128,None,0),('G',60,64,None,0),('G',460,64,None,0)]                          # introducao: loading, menu, semaforo
-S+=[('G',524,128,'PRADO',Y),('G',1412,128,'CONTRA O TEMPO',Wh),('G',3706,128,'DESERTO',Y),('G',4520,128,'CURVAS FECHADAS',Wh)]
-S+=[('G',7021,128,'NEVE',Y),('G',8297,128,'SOBE E DESCE',Wh),('G',10648,128,'NOITE',Y),('G',11864,128,'SEMPRE A FUNDO',Wh)]
-S+=[('G',a,d,t,Y) for a,d,t in((5292,32,'VIRA !'),(8640,32,'SOBE !'),(4756,64,'PASSA !'),(7300,32,'TRAVA !'),(8497,32,'CUIDADO !'),(2348,64,'ACELERA !'))]
-S+=[('G',2977-40,64,None,0),('G',9984-40,64,None,0),('G',14119-72,128,None,0),('G',14270,128,None,0)]        # chegadas e parabens
+S+=[('G',524,128,'PRADO',Y),('G',1700,128,'CONTRA O TEMPO',Wh),('G',4008,128,'DESERTO',Y),('G',5072,128,'CURVAS FECHADAS',Wh)]
+S+=[('G',7521,128,'NEVE',Y),('G',8754,128,'SOBE E DESCE',Wh),('G',11238,128,'NOITE',Y),('G',12458,128,'SEMPRE A FUNDO',Wh)]
+S+=[('G',a,d,t,Y) for a,d,t in((5827,32,'VIRA !'),(9118,32,'SOBE !'),(8172,64,'PASSA !'),(7800,32,'TRAVA !'),(8917,32,'CUIDADO !'),(2729,64,'ACELERA !'))]
+S+=[('G',3290-40,64,None,0),('G',10574-40,64,None,0),('G',14718-72,128,None,0),('G',14869,128,None,0)]        # chegadas e parabens
 S+=[('F',0,228,None,0)]                                                                                      # logotipo e acorde final
-FIMS=(2977,9984,14119,14270)
+FIMS=(3290,10574,14718,14869)
 assert sum(x[2] for x in S[1:-1])==2048-128,sum(x[2] for x in S[1:-1])
 need={}
 for k,s in enumerate(S):
@@ -76,7 +76,7 @@ mu=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i','tr/mus.wav','-f','s
 s0=130*882; q=min(len(mu),N-s0); out[s0:s0+q]+=mu[:q]*.95
 g=np.fromfile('a.raw','<i2')/32768; pos=0
 for k,(o,a,d,t,c) in enumerate(S):
-    if o=='G' and k>=3 and a!=14270:
+    if o=='G' and k>=3 and a!=14869:
         f=min([d]+[e-a for e in FIMS if a<e<a+d])          # a fanfarra da chegada nao se mistura com a musica
         x=g[a*882:(a+f)*882].copy(); r=np.minimum(1,np.arange(len(x))/400); x*=r*r[::-1]; out[pos:pos+len(x)]+=x*.33
     pos+=d*882

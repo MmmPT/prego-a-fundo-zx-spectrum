@@ -1230,6 +1230,8 @@ swprob: db 0,1,2,3, 1,2,4,5, 2,4,5,6
 tfolga: db 14,3,0
 wDif:   db "FACIL  ",0,"NORMAL ",0,"DIFICIL",0
 dif:    db 1
+wph:  db 0
+wacc: db 0
 vib6: db 0,1,1,0,-1,-1
 vib8: db 0,1,2,1,0,-1,-2,-1
 mch:  ds MCL*3
@@ -3336,8 +3338,12 @@ sprites:
   xor a
   ld (isply),a
   call brakes
+  call flames
+  ld a,7
+  call setbank
+  call wheels
   call dust
-  call sparks
+  jp sparks
 ; chamas no escape: no arranque, a descer a fundo e quando se levanta o pe depressa
 flames:
   ld a,(playing)
@@ -4455,13 +4461,13 @@ track3:
 track4:
   db 10,0,2, 24,4,1, 20,-4,3, 9,0,0, 9,2,4, 9,-1,0, 26,-4,2, 24,4,2, 9,0,4, 9,0,0, 9,-2,4, 22,3,1, 22,-4,1, 10,0,4, 0
 T1 equ 56
-L1 equ 2160
+L1 equ 2136
 T2 equ 58
-L2 equ 2400
+L2 equ 2376
 T3 equ 65
-L3 equ 2640
+L3 equ 2612
 T4 equ 75
-L4 equ 2880
+L4 equ 2848
 maxsp: dw 710,680,640,605,570
 
 playing: db 0
@@ -4603,6 +4609,118 @@ MENUZ:  incbin "menu.zx0"
   assert $==MSONGS
   incbin "musicas.bin"
 FIMZ:   incbin "fim.zx0"
+; ---- pneus do jogador a rodar: pneu cheio com um sulco que desce, tanto mais depressa quanto a velocidade
+; (os blocos do carro sao reescritos no sitio e marcados para voltar ao ecra)
+wheels:
+  ld hl,(spd)
+  srl h
+  rr l
+  srl h
+  rr l
+  ld a,(wacc)
+  add a,l
+  ld (wacc),a
+  jr nc,.q
+  ld hl,wph
+  inc (hl)
+  ld a,(hl)
+  cp 3
+  jr c,.p
+  ld (hl),0
+  jr .p
+.q:                     ; sulco parado e carro por redesenhar: nada a fazer
+  ld a,(pfresh)
+  or a
+  jr nz,.p
+  ld a,(pkey+2)
+  inc a
+  ret nz
+.p:
+  ld hl,(bsx)
+  inc hl
+  call .w
+  ld hl,(bsx)
+  ld de,38
+  add hl,de
+.w:                     ; hl = x do pneu (9 pontos de largura)
+  inc h
+  dec h
+  ret nz
+  ld a,l
+  rrca
+  rrca
+  rrca
+  and 31
+  add a,low (CUR+11*32)
+  ld c,a                ; c = celula
+  ld a,l
+  and 7
+  add a,a
+  add a,a
+  ld hl,wtab
+  add a,l
+  ld l,a
+  jr nc,.nc
+  inc h
+.nc:
+  call .t
+  inc c
+  ld a,c
+  and 31
+  ret z
+.t:                     ; um bloco: (hl) = pneu, sulco
+  ld d,(hl)
+  inc hl
+  ld e,(hl)
+  inc hl
+  inc d
+  dec d
+  ret z
+  push hl
+  ld h,high (CUR+11*32)
+  ld l,c
+  ld a,(hl)
+  cp PC1
+  jr c,.f               ; bloco fixo: nao se mexe
+  inc h
+  inc h
+  ld (hl),0             ; obriga a redesenhar
+  ld l,a
+  ld a,(tpage+2)
+  ld h,a
+  dup 6
+  ld a,(hl)
+  or d
+  ld (hl),a
+  inc h
+  edup
+  ld a,(wph)
+  sub 6
+  add a,h
+  ld h,a
+  ld a,(hl)
+  xor e
+  ld (hl),a
+  inc h
+  inc h
+  inc h
+  ld a,(hl)
+  xor e
+  ld (hl),a
+.f:
+  pop hl
+  ret
+wtab:                   ; por deslocamento: pneu e sulco no 1o bloco, pneu e sulco no 2o
+  db 255,127,128,0
+  db 127,63,192,128
+  db 63,31,224,192
+  db 31,15,240,224
+  db 15,7,248,240
+  db 7,3,252,248
+  db 3,1,254,252
+  db 1,0,255,254
+  display "livres no banco 7: ",/D,$10000-$
+  savebin "bank7m.bin",$C000,$-$C000
 BLEN7 equ $-$C000
   page 0
   savebin "main.bin",$6000,codeend-$6000

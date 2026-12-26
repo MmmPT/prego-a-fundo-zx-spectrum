@@ -44,7 +44,7 @@ for r in range(5,14):
         b=px[r*8:r*8+8,c*8:c*8+8]
         if not b.any():
             at[r,c]=0x42+rng.randint(4)
-            if rng.rand()<.3: continue
+            if rng.rand()<.45: continue
             for k in range(1):
                 y,x=rng.randint(0,7),rng.randint(0,7); b[y:y+2,x:x+(2 if rng.rand()<.6 else 1)]=1
 # carro no podio de estrada
