@@ -41,6 +41,8 @@ As teclas de origem são **O** e **P** para virar, **Q** para acelerar e **A** p
 
 ### Músicas
 
+Todas de **Mário Viegas**.
+
 | Nível | Música |
 |---|---|
 | Prado, menu e ecrã final | Racing Rock |
@@ -102,7 +104,7 @@ Testado em emulação. **Ainda não foi experimentado num Spectrum verdadeiro.**
 
 ## Créditos
 
-Músicas do jogo e do vídeo: equipa MmmPT.
+Músicas do jogo e do vídeo: **Mário Viegas**.
 
 Usa o ZX0, de Einar Saukas, e o Z80.js, de Molly Howell. As licenças estão em [LICENCAS-TERCEIROS.md](LICENCAS-TERCEIROS.md). É compilado com o sjasmplus.
 
@@ -114,4 +116,4 @@ Usa o ZX0, de Einar Saukas, e o Z80.js, de Molly Howell. As licenças estão em 
 
 Default controls: O/P steer, Q accelerates, A brakes; 0 starts the game and M toggles music. Yellow cars signal before changing lanes; white and blue cars stay in their lanes. The arrows beside the timer warn of sharp turns.
 
-Download the normal TAP, animated-loading TAP or SNA snapshot from the releases, or play in your browser. The animated tape takes about 8 minutes in real time; disable fast or flash loading to see the animation. Requires 128K mode. Tested in emulation; not yet tested on real hardware. See the Portuguese instructions above for building the game and third-party credits.
+Download the normal TAP, animated-loading TAP or SNA snapshot from the releases, or play in your browser. The animated tape takes about 8 minutes in real time; disable fast or flash loading to see the animation. Requires 128K mode. Tested in emulation; not yet tested on real hardware. Game and trailer music by **Mário Viegas**. See the Portuguese instructions above for building the game and third-party credits.
