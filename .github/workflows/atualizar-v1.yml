@@ -1,0 +1,29 @@
+# Uso unico: troca os ficheiros da release v1.0 pelos da pasta jogo. Apagado logo a seguir.
+name: Atualizar v1.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/atualizar-v1.yml']
+permissions:
+  contents: write
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Conferir os ficheiros
+        run: |
+          sha256sum -c <<'S'
+          3ea5df443f1e88604c25349d874bddf23c38e9a19f9b6e381576364481045482  jogo/prego-a-fundo-animado.tap
+          1c6d37548bb3f6a02016ab1beb41bec1385f2224c41af46fb2a15f459e3c6833  jogo/prego-a-fundo.sna
+          56dfd04afbd701cf793a145361f230d9a132ff8af0dda01cc0c5e923d5071904  jogo/prego-a-fundo.tap
+          S
+      - name: Trocar os ficheiros
+        run: gh release upload v1.0 jogo/prego-a-fundo.tap jogo/prego-a-fundo-animado.tap jogo/prego-a-fundo.sna --clobber
+      - name: Apontar a etiqueta v1.0 para esta versao
+        run: git push -f origin 9b8071bcf6da3ac745e330d05f4715a14d7b852e:refs/tags/v1.0
