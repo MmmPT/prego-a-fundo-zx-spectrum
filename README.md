@@ -57,7 +57,6 @@ Todas de **Mário Viegas**.
 - Chega à meta de cada nível antes de o tempo acabar. Se acabar, é **game over**.
 - Carro **amarelo**: vai mudar de faixa, e pisca antes de o fazer. **Branco** e **azul** nunca mudam.
 - As setas ao lado do tempo avisam das curvas apertadas. Convém travar.
-- O tempo que sobra em cada nível vale pontos.
 
 | Tempo | Fácil | Normal | Difícil |
 |---|---|---|---|
@@ -65,6 +64,22 @@ Todas de **Mário Viegas**.
 | Deserto | 72 s | 61 s | 58 s |
 | Neve | 79 s | 68 s | 65 s |
 | Noite | 89 s | 78 s | 75 s |
+
+### Pontuação
+
+| O que fazes | Pontos |
+|---|---:|
+| Andar, por segundo | +10 |
+| Acelerar, por segundo | +25 |
+| Travar, por segundo | +5 |
+| Choque com carro amarelo | −50 |
+| Choque com carro branco ou azul | −25 |
+| Terceiro choque no mesmo nível, extra | −100 |
+| Cada segundo que sobra na meta | +20 |
+| Nível sem choques | +100 |
+| Jogo perfeito: 4 níveis sem choques | +500 |
+
+Parado não somas pontos. Só contam os choques com carros, não os toques na berma, e a pontuação nunca desce abaixo de zero.
 
 ## Como funciona
 
@@ -117,5 +132,19 @@ Usa o ZX0, de Einar Saukas, e o Z80.js, de Molly Howell. As licenças estão em 
 **Prego a Fundo** is a pseudo-3D racing game for the ZX Spectrum 128K by MmmPT (2026). Race through four environments: meadow, desert, snow and night. Reach each finish line before time runs out. The game supports keyboard, Kempston and Sinclair joysticks, redefinable keys, three difficulty levels and AY music alongside engine sounds.
 
 Default controls: O/P steer, Q accelerates, A brakes; 0 starts the game and M toggles music. Yellow cars signal before changing lanes; white and blue cars stay in their lanes. The arrows beside the timer warn of sharp turns.
+
+| Scoring | Points |
+|---|---:|
+| Driving, per second | +10 |
+| Accelerating, per second | +25 |
+| Braking, per second | +5 |
+| Hitting a yellow car | −50 |
+| Hitting a white or blue car | −25 |
+| Third crash in the same level, extra | −100 |
+| Each second left at the finish | +20 |
+| Level without crashes | +100 |
+| Perfect game: 4 levels without crashes | +500 |
+
+Standing still earns nothing. Only collisions with cars count, and the score never drops below zero.
 
 Download the normal TAP, animated-loading TAP or SNA snapshot from the releases, or play in your browser. The animated tape takes about 8 minutes in real time; disable fast or flash loading to see the animation. Requires 128K mode. Tested in emulation; not yet tested on real hardware. Game and trailer music by **Mário Viegas**. Code written with the help of Claude (AI). 3D road based on the BX3D technique. See the Portuguese instructions above for building the game and third-party credits.

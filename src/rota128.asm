@@ -830,6 +830,7 @@ win:
   call frame
   jr .bn
 .bd:
+  call bonus
   call newrec
   ld b,30
 .w: push bc
@@ -1265,6 +1266,7 @@ isr:
   ld a,(playing)
   dec a
   jr nz,.x
+  call pontos
   ld hl,sub50
   dec (hl)
   jr nz,.x
@@ -1384,6 +1386,8 @@ music:
   ld a,(msel)
   or a
   jr z,.nom
+  call calada           ; cartao, luzes e nivel ganho: silencio
+  jr z,.nom
   ld c,0                ; menu: 0; niveis: 1 a 4; ecra final: 5
   ld a,(playing)
   or a
@@ -1472,6 +1476,28 @@ music:
   cp 11
   jr nz,.out
   ret
+calada:                 ; Z = sem musica
+  ld a,(playing)
+  cp 3
+  ret z
+  cp 5
+  ret z
+  cp 2
+  ret nz
+  ld a,(won)
+  dec a
+  ret
+menos:
+  di
+  ld hl,(score)
+  or a
+  sbc hl,de
+  jr nc,.z
+  ld hl,0
+.z:
+  ld (score),hl
+  ei
+  ret
 play:                   ; hl = sequencia
   di
   ld (jptr),hl
@@ -1541,18 +1567,11 @@ tune:
   ld a,(hl)
   inc hl
   ld (ix+8),a
-  ld c,a
   ld a,(hl)
   inc hl
   ld (ix+9),a
-  ld (ix+1),a
-  ld (ix+0),c
-  ld a,(playing)
-  cp 3                  ; no cartao do nivel toca a volta; a introducao fica para a partida
-  jr z,.vol
   ld (ix+0),e
   ld (ix+1),d
-.vol:
   ld de,MCL
   add ix,de
   djnz .ini
@@ -2314,13 +2333,6 @@ logic:
   add a,(hl)
   and 7
   ld (hl),a
-  ld a,(playing)        ; so' conta em corrida
-  dec a
-  jr nz,.nsc
-  ld hl,(score)
-  add hl,bc
-  ld (score),hl
-.nsc:
   ld a,(playing)
   dec a
   jp nz,.nochk
@@ -2543,16 +2555,6 @@ logic:
   cp 5
   jp nc,.sz
 .passed:
-  ld a,(playing)
-  dec a
-  jr nz,.np
-  push hl
-  ld hl,(score)
-  ld de,50
-  add hl,de
-  ld (score),hl
-  pop hl
-.np:
   call rndlane
   ld (ix+4),a
   ld a,(dif)            ; em quantos de 8 muda de faixa
@@ -2662,6 +2664,7 @@ logic:
   ld (spd),hl
   ld a,18
   ld (sfx),a
+  call choque
 .nohit:
   ld de,5
   add ix,de
@@ -4563,6 +4566,7 @@ ctime:  db 0
 panof:  dw 0
 riv:    ds 15
 rtgt:   ds 3
+nch:    db 0             ; choques com carros neste nivel
 varsend:
 vars0:
   db 0,0
@@ -4581,6 +4585,7 @@ vars0:
   dw 52*256,$0147
   db 0
   db 0,-61,61           ; faixas de destino (3.o, 2.o, 1.o)
+  db 0
   assert $-vars0==varsend-vars
 
 codeend:
@@ -4596,6 +4601,88 @@ IMT equ $BE00
   incbin "musicas2.bin"
 MLEN2 equ $-$C000
   incbin "musicas3.bin"
+; ---- pontuacao (corre na RAM livre, a seguir as musicas)
+  disp $BF02+$-$C000-MLEN2
+; por segundo: a andar 10, a acelerar 25, a travar 5 (chamada 50 vezes por segundo)
+pontos:
+  ld hl,(spd)
+  ld a,h
+  or l
+  ret z
+  ld a,(keys)
+  ld b,1
+  bit 3,a
+  jr nz,.k
+  ld b,5
+  bit 2,a
+  jr nz,.k
+  ld b,2
+.k:
+  ld hl,pfr
+  ld a,(hl)
+  add a,b
+  cp 10
+  jr c,.s
+  sub 10
+  ld de,1
+  ld (hl),a
+  jr mais
+.s: ld (hl),a
+  ret
+; choque com um carro (ix): amarelo -50, branco ou azul -25; ao terceiro do nivel, mais -100
+choque:
+  ld a,(ix+2)
+  and 7
+  cp 6
+  ld de,50
+  jr z,.a
+  ld e,25
+.a:
+  call menos
+  ld hl,nch
+  inc (hl)
+  ld a,(hl)
+  cp 3
+  ret nz
+  ld de,100
+  jp menos
+; nivel ganho sem choques +100; os quatro +500
+bonus:
+  ld hl,perf
+  ld a,(level)
+  or a
+  jr nz,.n
+  ld (hl),a
+.n:
+  ld a,(nch)
+  or a
+  ret nz
+  inc (hl)
+  ld a,(hl)
+  ld de,100
+  ld hl,tLimpo
+  cp 4
+  jr nz,.t
+  ld de,600
+  ld hl,tPerf
+.t:
+  push hl
+  call mais
+  pop hl
+  ld de,$4040
+  jp band
+mais:
+  ld hl,(score)
+  add hl,de
+  ld (score),hl
+  ret
+tLimpo: db "SEM CHOQUES +100",0
+tPerf:  db " PERFEITO  +600",0
+pfr:    db 0
+perf:   db 0
+  display "livres na zona alta: ",/D,$BFFE-$
+  assert $<=$BFFE
+  ent
 MLEN3 equ $-$C000-MLEN2
   savebin "bank0m.bin",$C000,MLEN2+MLEN3
   org $F600
