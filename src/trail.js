@@ -28,8 +28,10 @@ for(let L=0;L<4;L++){
   frame();if(MODE=='test'&&g('playing')==1){const D=g('dleft')|e.mem(sym.dleft+1)<<8,Q=[100,70,46,30,20,12,6];for(const q of Q)if(D<=q&&D>q-6&&!globalThis['D'+L+q]){globalThis['D'+L+q]=1;globalThis.PEND=`d${L}_${q}.ppm`}}if(MODE=='test'&&g('warn')&&!globalThis['W'+L+g('warn')]){globalThis['W'+L+g('warn')]=1;for(let q=0;q<4;q++)frame();Sh(`w${L}${g('warn')}.ppm`)}if(Math.abs(px1())>=84)off++;const s=g('sfx');if(s>ps)crash++;ps=s;if(i%420==200&&sh<3)Sh(`g${L}${sh++}.ppm`);if(g('playing')!=1)break}
  e.held.clear();const w=g('won');console.error('nivel',L+1,w?'META':'perdeu','em',(i/50).toFixed(1),'s; sobra',g('tleft'),'choques',crash,'fora(s)',(off/50).toFixed(1),'fps',(ntk*50/(nf-T0)).toFixed(1),'falta',g('dleft')|e.mem(sym.dleft+1)<<8);marks.push(['end'+(L+1),nf]);
  for(let i=0;i<45;i++)frame();Sh(`end${L}.ppm`);if(!w){all=false;tap('0',30);break;L--;continue}
- if(L<3)until(()=>g('playing')==3,2500);else{for(let i=0;i<400;i++)frame();Sh('fim.ppm')}}
+ if(L<3)until(()=>g('playing')==3,2500);else{for(let i=0;i<+(process.env.FIMF||400);i++)frame();Sh("fim.ppm")}}
 console.error(WAIT,all?'TODOS':'falhou','erradas',bad,JSON.stringify(marks));
 if(MODE=='rec'){fs.writeFileSync('marks.json',JSON.stringify(marks));const a=Buffer.alloc(nf*1764);let k=0,hp=0,pv=0,lp=0;for(const f of pcm)for(const v of f){hp=.998*(hp+v-pv);pv=v;lp+=(hp-lp)*.7;a.writeInt16LE(Math.max(-1,Math.min(1,lp*.9))*32767|0,k);k+=2}fs.writeFileSync('a.raw',a)}
 
 if(process.env.LOG)fs.writeFileSync(process.env.LOG,JSON.stringify({marks,LOG}));
+
+if(process.env.PILHA){const A=fs.readFileSync('musicas2.bin'),B=fs.readFileSync('musicas3.bin');let d=0;for(let i=0;i<A.length;i++)d+=e.mem(0x5B00+i)!=A[i];for(let i=0;i<B.length;i++)d+=e.mem(0xBF02+i)!=B[i];let k=0x5F99;while(k<0x6000&&e.mem(k)==0)k++;console.error('musicas alteradas:',d,'bytes; pilha mais funda em',k.toString(16))}

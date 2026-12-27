@@ -45,12 +45,12 @@ Todas de **Mário Viegas**.
 
 | Nível | Música |
 |---|---|
-| Prado, menu e ecrã final | Racing Rock |
+| Menu | Engine Speed |
+| Prado | Racing Rock |
 | Deserto | Desert Rider |
 | Neve | Frozen Speed |
 | Noite | Loaded Road Night |
-
-Para dar ao menu uma música própria, basta juntar `src/musicas/0-menu.py` no mesmo formato e compilar.
+| Final do jogo | Champions Lap |
 
 ### Regras
 
@@ -88,7 +88,7 @@ Precisas de Linux ou macOS com Python 3 (`numpy` e `Pillow`), Node.js, git e um 
 | `rota128.asm` | O jogo, em assembly Z80 |
 | `conv.py` | Estrada, cenários, carros e efeitos |
 | `menu.py`, `fim.py` | Menu e ecrã de parabéns |
-| `musicas/`, `musica.py` | As quatro músicas e o conversor. Os `.csv` são os registos originais do AY, para comparar imagem a imagem. |
+| `musicas/`, `musica.py` | As seis músicas e o conversor. Os `.csv` são os registos originais do AY, para comparar imagem a imagem. |
 | `carrega.asm`, `carrega.py`, `tapa.py` | Loading animado |
 | `tap.py`, `page.py` | Cassete normal e página |
 | `emu.js`, `run.js`, `testes.js`, `load.js` | Emulador e testes automáticos |

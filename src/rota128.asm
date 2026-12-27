@@ -72,6 +72,8 @@ blocks:
   dw $C000,BLEN6
   db $17
   dw $C000,BLEN7
+  db $10
+  dw $C000,MLEN2+MLEN3
   db 0
 
 start:
@@ -101,6 +103,14 @@ start:
   ld a,high IMT
   ld i,a
   im 2
+  ld a,$10              ; musicas do menu e do final: do banco 0 para a RAM livre
+  call pg
+  ld de,$5B00
+  ld bc,MLEN2
+  ldir
+  ld de,$BF02
+  ld bc,MLEN3
+  ldir
   ld a,$FF
   ld (panold),a
   ei
@@ -842,8 +852,6 @@ win:
   ld hl,FIMZ
   ld de,$4000
   call dzx0
-  ld hl,seqwin
-  call play
   ld hl,(score)
   ld de,$50B1
   call dec5
@@ -1376,12 +1384,13 @@ music:
   ld a,(msel)
   or a
   jr z,.nom
-  ld c,0                ; menu e ecra final: 0; niveis: 1 a 4
+  ld c,0                ; menu: 0; niveis: 1 a 4; ecra final: 5
   ld a,(playing)
   or a
   jr z,.trk
   cp 4
   jr z,.trk
+  ld c,5
   cp 6
   jr z,.trk
   ld a,(level)
@@ -4583,6 +4592,12 @@ IMT equ $BE00
   db 0
   slot 3
   page 0
+  org $C000
+  incbin "musicas2.bin"
+MLEN2 equ $-$C000
+  incbin "musicas3.bin"
+MLEN3 equ $-$C000-MLEN2
+  savebin "bank0m.bin",$C000,MLEN2+MLEN3
   org $F600
   incbin "bank0.bin"
 BLEN0 equ $-$F600

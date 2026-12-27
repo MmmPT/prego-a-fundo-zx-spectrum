@@ -6,7 +6,7 @@ p=p.replace('A para travar, Enter para começar.','A para travar, Enter para com
 p=p.replace('<header><h1>Rota 128</h1><button id="snd"','<header><h1>Rota 128</h1><button id="mus" data-k="M">Música</button><button id="snd"')
 p=p.replace('header{','header h1{margin-right:auto!important;font-size:24px!important;white-space:nowrap}header button{padding:0 11px;font-size:15px}header{gap:10px;')
 i=p.rindex('<script>{'); 
-files=[(5,0x2000,'main.bin'),(0,0x3600,'bank0.bin'),(4,0x3600,'bank4.bin')]+[(b,0,f'bank{b}.bin') for b in(1,3,6)]+[(7,0,'bank7m.bin')]
+files=[(5,0x2000,'main.bin'),(0,0x3600,'bank0.bin'),(4,0x3600,'bank4.bin')]+[(b,0,f'bank{b}.bin') for b in(1,3,6)]+[(7,0,'bank7m.bin'),(0,0,'bank0m.bin')]
 import re
 start=int(re.search(r'^start: EQU 0x(\w+)',open('rota.sym').read(),re.M).group(1),16)&0xffff
 js='<script>\n'+open('emu.js').read()+'</script>\n<script>{\nconst DATA=['+',\n'.join(f'[{b},{o},"{R(f)}"]' for b,o,f in files)+'''];

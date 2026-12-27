@@ -1,4 +1,4 @@
-# compila as musicas de musicas/N-nome.py (0 menu, 1 a 4 niveis) para o banco 7 e gera a referencia dos registos do AY
+# compila as musicas de musicas/N-nome.py (0 menu, 1 a 4 niveis, 5 ecra final) para o banco 7 e gera a referencia dos registos do AY
 # cada musica define VOZES (3 listas de compassos; compasso = [(instrumento, nota midi ou None, imagens)]) e VOLTA (compasso onde repete)
 #   voz 0: canal A melodia; voz 1: canal B baixo e bateria; voz 2: canal C acompanhamento (na corrida o C e' do motor; o ruido passa para o B)
 # instrumento: passos [(volume, ruido, periodo)], arp, vib (inicio, divisor, tabela), fim (volume da ultima imagem), desl (deslize da nota anterior)
@@ -6,16 +6,22 @@
 #        A2 padrao (endereco, transposicao); A3 n duracao longa; C0+n duracao n+1
 # passo: volume | 80 fica no ultimo | 40 +ruido | 20 +periodo(2) | 10 +repeticoes;  90 = volta ao primeiro passo
 import os,json
-CLK=1773400; NOMES=['0-menu','1-prado','2-deserto','3-neve','4-noite']
+CLK=1773400; NOMES=['0-menu','1-prado','2-deserto','3-neve','4-noite','5-final']
 per=lambda n: int(round(CLK/(16*440*2**((n+27-69)/12))))
-KV={90:183,140:118,150:110,160:103}                          # amplitude do vibrato = periodo*K/16384
+KV={200:82,180:91,90:183,140:118,150:110,160:103}                          # amplitude do vibrato = periodo*K/16384
 TV={6:[0,1,1,0,-1,-1],8:[0,1,2,1,0,-1,-2,-1]}
 org=0xC000+os.path.getsize('bank7.bin')+os.path.getsize('menu.zx0')
-out=bytearray(); w=lambda v:bytes((v&255,v>>8))
+# zonas: banco 7 (niveis) e, para o menu e o ecra final, RAM livre fora dos bancos (copiada no arranque a partir do banco 0)
+Z=[[org,bytearray(),0x4000],[0x5B00,bytearray(),0x4A0],[0xBF02,bytearray(),0xFC]]; pref=[0]; w=lambda v:bytes((v&255,v>>8))
 def put(b):
-    b=bytes(b); i=bytes(out).find(b)
-    if i>=0: return org+i
-    out.extend(b); return org+len(out)-len(b)
+    b=bytes(b)
+    for o,m,_ in Z:
+        i=bytes(m).find(b)
+        if i>=0: return o+i
+    for z in pref:
+        o,m,mx=Z[z]
+        if len(m)+len(b)<=mx: m.extend(b); return o+len(m)-len(b)
+    raise SystemExit('NAO CABE')
 def norm(q,d):               # instrumento em forma canonica
     if q is None: return None
     p=list(q['passos']); L=len(p); modo='fica'
@@ -92,8 +98,8 @@ def pista(bars,ids,volta):
 tab=[]; refs=[]; info=[]
 for nome in NOMES:
     f=f'musicas/{nome}.py'
-    if not os.path.exists(f): tab.append(None); refs.append(None); info.append(0); continue
-    g={}; exec(open('musicas/comum.py').read(),g); exec(open(f).read(),g); a0=len(out); volta=g['VOLTA']
+    if not os.path.exists(f): tab.append(None); refs.append(None); info.append(0); print(nome,'nao existe: usa a do nivel 1'); continue
+    g={}; exec(open('musicas/comum.py').read(),g); exec(open(f).read(),g); a0=sum(len(z[1]) for z in Z); pref=[1,2,0] if nome[0] in '05' else [0]; volta=g['VOLTA']
     V=[[[(norm(q,d),n,d) for q,n,d in b] for b in v] for v in g['VOZES']]
     T=[sum(d for b in v for _,_,d in b) for v in V]; assert len(set(T))==1,T
     cont={}
@@ -118,7 +124,7 @@ for nome in NOMES:
         defs+=w(put(s))+(w(put(bytes(x&127 for x in a)+b'\x80')) if a else b'\0\0')+bytes([vib[0] if vib else 0,KV[vib[1]] if vib else 0,(1 if vib and vib[2]==6 else 0)|(2 if desl else 0),255 if fim is None else fim])
     ida=put(defs); ids={q:k for k,q in enumerate(usados)}
     vs=[pista(v,ids,volta) for v in V]; tab.append(put(w(ida)+bytes([NL])+b''.join(w(a)+w(l) for a,l in vs)))
-    R=modelo(V,volta); refs.append(R); info.append(len(out)-a0); print(f'{nome}: {T[0]/50:.2f} s, {len(out)-a0} bytes, {len(usados)} instrumentos',end='')
+    R=modelo(V,volta); refs.append(R); info.append(sum(len(z[1]) for z in Z)-a0); print(f'{nome}: {T[0]/50:.2f} s, {sum(len(z[1]) for z in Z)-a0} bytes, {len(usados)} instrumentos',end='')
     c=f'musicas/{nome}.csv'
     if os.path.exists(c):    # confere com os registos do autor (canais dele: melodia, acompanhamento, baixo)
         M=[list(map(int,l.split(','))) for l in open(c)]; bv=bp=bn=0; DD=[]; mx=0; assert len(M)==T[0],(len(M),T[0])
@@ -130,7 +136,7 @@ for nome in NOMES:
         print(f'; face ao autor: volumes diferentes {bv}, ruidos {bn}, periodos {bp} (maximo {mx*100:.1f}%)',DD[:12] if os.environ.get('VER') else '')
     else: print()
 if tab[0] is None: tab[0]=tab[1]; refs[0]=refs[1]      # sem musica propria, o menu usa a do primeiro nivel
-open('musicas.bin','wb').write(out); livre=0x10000-org-len(out)-(os.path.getsize('fim.zx0') if os.path.exists('fim.zx0') else 0)
+out=Z[0][1]; open('musicas.bin','wb').write(out); open('musicas2.bin','wb').write(Z[1][1]); open('musicas3.bin','wb').write(Z[2][1]); print('fora do banco 7:',len(Z[1][1]),'de',Z[1][2],'e',len(Z[2][1]),'de',Z[2][2]); livre=0x10000-org-len(out)-(os.path.getsize('fim.zx0') if os.path.exists('fim.zx0') else 0)
 print('total',len(out),'livre no banco 7:',livre)
 if livre<0: print('NAO CABE')
 open('musicas.inc','w').write(f'MSONGS equ {org}\nmtab: dw '+','.join(str(t or 0) for t in tab)+'\npertab:\n dw 0\n'+''.join(' dw '+','.join(str(per(n)) for n in range(a,min(a+16,80)))+'\n' for a in range(1,80,16)))

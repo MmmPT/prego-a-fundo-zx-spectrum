@@ -4,7 +4,7 @@ from tap import blk,hdr,num,line,R
 sym=lambda n:int(re.search(r'^'+n+r': EQU 0x(\w+)',open('rota.sym').read(),re.M).group(1),16)&0xffff
 _m=R('main.bin'); assert not any(_m[0x2000:0x3600]) and sym('player')==0x9600 and 0x6000+len(_m)<0xBE00
 open('mainA.bin','wb').write(_m[:0x2000].rstrip(b'\0')); open('mainB.bin','wb').write(_m[0x3600:])
-bl=[(0x10,0xF600,'bank0.bin'),(0x14,0xF600,'bank4.bin'),(0x11,0xC000,'bank1.bin'),(0x13,0xC000,'bank3.bin'),(0x16,0xC000,'bank6.bin'),(0x17,0xC000,'bank7m.bin'),(0x10,0x6000,'mainA.bin'),(0x10,0x9600,'mainB.bin')]
+bl=[(0x10,0xF600,'bank0.bin'),(0x14,0xF600,'bank4.bin'),(0x11,0xC000,'bank1.bin'),(0x13,0xC000,'bank3.bin'),(0x16,0xC000,'bank6.bin'),(0x17,0xC000,'bank7m.bin'),(0x10,0xC000,'bank0m.bin'),(0x10,0x6000,'mainA.bin'),(0x10,0x9600,'mainB.bin')]
 D=[R(f) for _,_,f in bl]
 n=sum(map(len,D)); ones=sum(bin(b).count('1') for d in D for b in d); T=(ones*3420+(n*8-ones)*1710)/3546900
 bps=round(n/T); tot=int(n/bps); W=list(map(int,sys.argv[1:8])) if len(sys.argv)>7 else [8,14,15,4,3,8,8]
